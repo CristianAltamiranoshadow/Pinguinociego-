@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penguin Jump - Juego para ciegos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ARIA live region for screen readers -->
+  <div id="aria-live" aria-live="assertive" aria-atomic="true" role="status"></div>
+
+  <div id="app" role="main" aria-label="Penguin Jump">
+
+    <!-- SNOW PARTICLES -->
+    <div class="snow" id="snow-container" aria-hidden="true"></div>
+
+    <!-- MENU SCREEN -->
+    <section id="menu-screen" class="screen active" role="region" aria-label="Menú principal">
+      <div class="menu-penguin" aria-hidden="true">🐧</div>
+      <h1 class="menu-title">PENGUIN JUMP</h1>
+      <p class="menu-subtitle">JUEGO PARA CIEGOS</p>
+      <nav class="menu-buttons" role="navigation" aria-label="Opciones del menú">
+        <button class="btn btn-success" id="btn-play" aria-label="Jugar">JUGAR</button>
+        <button class="btn" id="btn-scores" aria-label="Ver puntuaciones más altas">PUNTUACIONES</button>
+        <button class="btn" id="btn-settings" aria-label="Configuración de accesibilidad">CONFIGURACIÓN</button>
+      </nav>
+      <div class="scores-preview" id="menu-top-score" aria-live="polite"></div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="game-screen" class="screen" role="region" aria-label="Juego en curso">
+      <canvas id="game-canvas" width="800" height="500"
+        role="img" aria-label="Área del juego. Controla al pingüino con A/D para moverse y Espacio o W para saltar.">
+      </canvas>
+      <div id="game-hud" aria-hidden="true">
+        <div class="hud-item" id="hud-score">PUNTOS: 0</div>
+        <div class="hud-item" id="hud-level">NIVEL: 1</div>
+        <div class="hud-item" id="hud-lives">VIDAS: ❤️❤️❤️</div>
+      </div>
+      <div id="health-bar-container" aria-hidden="true">
+        <div id="health-bar" style="width:100%"></div>
+      </div>
+      <div id="status-bar" aria-live="polite">A/D mover · ESPACIO saltar · P pausar</div>
+      <div id="pause-overlay" role="dialog" aria-label="Juego pausado">
+        <div class="pause-title">PAUSADO</div>
+        <div style="font-size:0.85rem;color:var(--text-dim)">Presiona P para continuar</div>
+        <div style="display:flex;gap:1rem;margin-top:0.5rem">
+          <button class="btn" id="btn-resume" aria-label="Reanudar juego">REANUDAR</button>
+          <button class="btn btn-danger" id="btn-quit" aria-label="Salir al menú">SALIR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS SCREEN -->
+    <section id="settings-screen" class="screen" role="region" aria-label="Configuración de accesibilidad">
+      <h2 class="settings-title">CONFIGURACIÓN</h2>
+      <div class="settings-grid">
+
+        <div class="setting-group">
+          <label for="setting-volume">Volumen general</label>
+          <input type="range" id="setting-volume" min="0" max="1" step="0.05" value="0.8"
+            aria-label="Volumen general">
+          <div class="setting-value" id="val-volume">80%</div>
+        </div>
+
+        <div class="setting-group">
+          <label for="setting-music">Volumen música</label>
+          <input type="range" id="setting-music" min="0" max="1" step="0.05" value="0.4"
+            aria-label="Volumen de la música de fondo">
+          <div class="setting-value" id="val-music">40%</div>
+        </div>
+
+        <div class="setting-group">
+          <label for="setting-sfx">Volumen efectos</label>
+          <input type="range" id="setting-sfx" min="0" max="1" step="0.05" value="1.0"
+            aria-label="Volumen de efectos de sonido">
+          <div class="setting-value" id="val-sfx">100%</div>
+        </div>
+
+        <div class="setting-group">
+          <label for="setting-speed">Velocidad sonidos</label>
+          <input type="range" id="setting-speed" min="0.5" max="2.0" step="0.1" value="1.0"
+            aria-label="Velocidad de reproducción de sonidos">
+          <div class="setting-value" id="val-speed">1.0x</div>
+        </div>
+
+        <div class="setting-group">
+          <label for="setting-haptic">Vibración activada</label>
+          <input type="checkbox" id="setting-haptic" checked
+            aria-label="Activar o desactivar vibración háptica">
+        </div>
+
+        <div class="setting-group">
+          <label for="setting-haptic-intensity">Intensidad vibración</label>
+          <input type="range" id="setting-haptic-intensity" min="0.1" max="2.0" step="0.1" value="1.0"
+            aria-label="Intensidad de la vibración">
+          <div class="setting-value" id="val-haptic">1.0x</div>
+        </div>
+
+        <div class="setting-group">
+          <label for="setting-warning">Distancia aviso</label>
+          <input type="range" id="setting-warning" min="100" max="600" step="50" value="300"
+            aria-label="Distancia de aviso de obstáculos en píxeles">
+          <div class="setting-value" id="val-warning">300px</div>
+        </div>
+
+      </div>
+      <div class="settings-buttons">
+        <button class="btn btn-success" id="btn-save-settings" aria-label="Guardar configuración">GUARDAR</button>
+        <button class="btn btn-danger" id="btn-reset-settings" aria-label="Restablecer configuración por defecto">RESTABLECER</button>
+        <button class="btn" id="btn-back-settings" aria-label="Volver al menú">VOLVER</button>
+      </div>
+    </section>
+
+    <!-- SCORES SCREEN -->
+    <section id="scores-screen" class="screen" role="region" aria-label="Puntuaciones más altas">
+      <h2 class="scores-title">PUNTUACIONES</h2>
+      <div id="scores-content" aria-live="polite"></div>
+      <button class="btn" id="btn-back-scores" aria-label="Volver al menú">VOLVER</button>
+    </section>
+
+    <!-- GAME OVER SCREEN -->
+    <section id="gameover-screen" class="screen" role="region" aria-label="Fin del juego">
+      <div class="menu-penguin" aria-hidden="true">😢</div>
+      <h2 class="gameover-title">FIN DEL JUEGO</h2>
+      <div class="gameover-score" id="go-score" aria-live="polite"></div>
+      <div class="gameover-level" id="go-level"></div>
+      <nav class="gameover-buttons">
+        <button class="btn btn-success" id="btn-replay" aria-label="Jugar de nuevo">JUGAR DE NUEVO</button>
+        <button class="btn" id="btn-go-menu" aria-label="Volver al menú principal">MENÚ PRINCIPAL</button>
+      </nav>
+    </section>
+
+    <!-- LEVEL COMPLETE SCREEN -->
+    <section id="levelcomplete-screen" class="screen" role="region" aria-label="Nivel completado">
+      <div class="menu-penguin" aria-hidden="true">🎉</div>
+      <h2 class="levelcomplete-title">¡NIVEL SUPERADO!</h2>
+      <div class="levelcomplete-info" id="lc-info" aria-live="polite"></div>
+      <div class="levelcomplete-score" id="lc-score"></div>
+      <button class="btn btn-success" id="btn-next-level" aria-label="Siguiente nivel" style="margin-top:1rem">
+        SIGUIENTE NIVEL
+      </button>
+    </section>
+
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

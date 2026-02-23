@@ -1,0 +1,10 @@
+{
+  "volume": 1,
+  "musicVolume": 1,
+  "sfxVolume": 1,
+  "hapticEnabled": true,
+  "hapticIntensity": 1,
+  "soundSpeed": 0.5,
+  "proximityWarningDistance": 450,
+  "language": "es"
+}
